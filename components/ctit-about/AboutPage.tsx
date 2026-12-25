@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import "./ctit-about.css";
 
@@ -41,7 +42,7 @@ return () => cleanups.forEach(cleanup => cleanup());
 <a className="ca-skip" href="#ca-main">Đến nội dung</a>
 <div className="ca-inner" id="ca-main">
 <div className="ca-breadcrumb">
-<a href="/">CTIT</a>
+<Link href="/">CTIT</Link>
 <span>/</span>
 <span>Giới thiệu</span>
 </div>

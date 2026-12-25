@@ -6,9 +6,9 @@ const css = (file: string) => readFileSync(file, "utf8");
 describe("CTIT sticky offsets regression", () => {
   it("pills below header with lower z-index", () => {
     for (const file of ["app/admissions/admissions.css", "app/news/news.css", "app/research/research.css"]) {
-      const source = css(file);
-      expect(source).toContain("var(--sticky-stack-before, 0px)");
-      expect(source).toContain("z-index:var(--z-sticky, 15)");
+      const source = css(file).replace(/\s+/g, "");
+      expect(source).toContain("var(--sticky-stack-before,0px)");
+      expect(source).toContain("z-index:var(--z-sticky,15)");
       expect(source).not.toMatch(/(?:adm-nav-wrap|nw-nav-wrap|rx-tabs-wrap)\{position:sticky;top:12px/);
     }
   });

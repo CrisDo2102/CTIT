@@ -1,0 +1,21 @@
+Lưu ý: File này là base để giữ csv và thêm các đường dẫn ảnh nên không được xóa nhé.
+
+Overview: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1238891685&single=true&output=csv
+
+About: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1110353806&single=true&output=csv
+
+Admissions: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=731579394&single=true&output=csv
+
+Research: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1293700168&single=true&output=csv
+
+News: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1080974567&single=true&output=csv
+
+Students: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1080974567&single=true&output=csv
+
+Events: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1080974567&single=true&output=csv
+
+Resources: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1080974567&single=true&output=csv
+
+Inventory: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1243580541&single=true&output=csv
+
+Campus: https://docs.google.com/spreadsheets/d/e/2PACX-1vQsC7hiIe5ZYeB1u-bjdKX4qU0enzV5VpwRPnxFhqTU3m4p70qmp6i5sXioo2Wl0A/pub?gid=1243580541&single=true&output=csv

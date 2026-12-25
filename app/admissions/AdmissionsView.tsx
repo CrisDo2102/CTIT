@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { NoDataMessage } from "@/components/NoData";
 import { useEffect, useState } from "react";
 import type { AdmissionsData, AdmissionsTrack } from "@/lib/dashboard-types";
@@ -247,9 +248,9 @@ export function AdmissionsView({ data }: { data: AdmissionsData }) {
         <div className="adm-wrap">
           <div className="adm-resource-heading"><p className="adm-kicker">CHUẨN BỊ CHO HÀNH TRÌNH MỚI</p><h2>Bắt đầu từ sự tò mò.</h2><p>Tìm hiểu CTIT và khám phá những nguồn học tập trước khi tham gia.</p></div>
           <div className="adm-resource-grid">
-            <a href="/about"><span>01 / TÌM HIỂU</span><h3>Về CTIT</h3><p>Khám phá cộng đồng và các hoạt động của CTIT.</p><b>Tìm hiểu thêm <ArrowIcon /></b></a>
-            <a href="/resources/courses"><span>02 / HỌC TẬP</span><h3>Khám phá khóa học</h3><p>Tìm môn học và lộ trình phù hợp với mối quan tâm của bạn.</p><b>Xem khóa học <ArrowIcon /></b></a>
-            <a href="/research"><span>03 / KHÁM PHÁ</span><h3>Nghiên cứu & dự án</h3><p>Tìm hiểu những hướng nghiên cứu và dự án tại CTIT.</p><b>Xem nghiên cứu <ArrowIcon /></b></a>
+            <Link href="/about"><span>01 / TÌM HIỂU</span><h3>Về CTIT</h3><p>Khám phá cộng đồng và các hoạt động của CTIT.</p><b>Tìm hiểu thêm <ArrowIcon /></b></Link>
+            <Link href="/resources/courses"><span>02 / HỌC TẬP</span><h3>Khám phá khóa học</h3><p>Tìm môn học và lộ trình phù hợp với mối quan tâm của bạn.</p><b>Xem khóa học <ArrowIcon /></b></Link>
+            <Link href="/research"><span>03 / KHÁM PHÁ</span><h3>Nghiên cứu & dự án</h3><p>Tìm hiểu những hướng nghiên cứu và dự án tại CTIT.</p><b>Xem nghiên cứu <ArrowIcon /></b></Link>
           </div>
         </div>
       </section> : null}

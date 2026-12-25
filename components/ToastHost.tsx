@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { TOAST_EVENT, type ToastDetail } from "@/lib/toast";
 
 // Thông báo có nút bấm (Hoàn tác) không được biến mất quá nhanh: người đọc chậm, người dùng bàn phím hay trình đọc màn hình cần thời gian.
@@ -14,14 +14,14 @@ export function ToastHost() {
   const [toast, setToast] = useState<ToastDetail | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const stop = () => {
+  const stop = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-  };
-  const start = (ms: number) => {
+  }, []);
+  const start = useCallback((ms: number) => {
     stop();
     timer.current = setTimeout(() => setToast(null), ms);
-  };
+  }, [stop]);
 
   useEffect(() => {
     const onToast = (event: Event) => {
@@ -33,7 +33,7 @@ export function ToastHost() {
       window.removeEventListener(TOAST_EVENT, onToast);
       stop();
     };
-  }, []);
+  }, [start, stop]);
 
   const dismiss = () => setToast(null);
 

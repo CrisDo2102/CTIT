@@ -271,7 +271,7 @@ export function InventoryExplorer({ initialItems }: { initialItems: InventoryEnt
                 {columns.map((col) => {
                   const active = sort?.key === col.key;
                   return (
-                    <th key={col.key} scope="col" className={col.numeric ? "is-num" : undefined} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+                    <th key={col.key} scope="col" className={col.key === "title" ? "inv-name-col" : col.numeric ? "is-num" : undefined} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
                       <button type="button" onClick={() => sortBy(col.key)}>
                         {col.label}<i aria-hidden="true">{active ? (sort.dir === "asc" ? "↑" : "↓") : "↕"}</i>
                       </button>
@@ -289,7 +289,7 @@ export function InventoryExplorer({ initialItems }: { initialItems: InventoryEnt
                       <SaveButton item={saveItem(item)} />
                     </div>
                   </td>
-                  <td><Link href={`/resources/inventory/${item.slug}`} className="row-title">{item.title}</Link></td>
+                  <td className="inv-name-col"><Link href={`/resources/inventory/${item.slug}`} className="row-title">{item.title}</Link></td>
                   <td>{item.category || "—"}</td>
                   <td>{item.manufacturer || "—"}</td>
                   <td>{item.model || "—"}</td>
@@ -317,8 +317,9 @@ export function InventoryExplorer({ initialItems }: { initialItems: InventoryEnt
                 <SaveButton item={saveItem(item)} className="on-image" />
               </div>
               <div className="inventory-card-body">
-                <div className="inventory-card-meta"><span>{item.category || "Chưa phân loại"}</span>{item.model ? <span>{item.model}</span> : null}</div>
+                <div className="inventory-card-meta"><span>{item.category || "Chưa phân loại"}</span></div>
                 <h3><Link href={`/resources/inventory/${item.slug}`}>{item.title}</Link></h3>
+                {item.model ? <p className="inventory-model"><span>Model</span> <code>{item.model}</code></p> : null}
                 {item.manufacturer ? <p className="inventory-maker">{item.manufacturer}</p> : null}
                 {item.description ? <p>{item.description}</p> : null}
                 <div className="inventory-facts">

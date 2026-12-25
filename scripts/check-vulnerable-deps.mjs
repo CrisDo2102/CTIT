@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
-const minimums = { next: '16.4.1', react: '19.2.9', 'react-dom': '19.2.9' };
+const minimums = { next: '16.4.6', react: '19.2.9', 'react-dom': '19.2.9' };
 
 function compare(a, b) {
   const va = a.split('.').map(Number), vb = b.split('.').map(Number);
@@ -21,4 +21,4 @@ for (const [name, minimum] of Object.entries(minimums)) {
   }
 }
 if (failed) process.exit(1);
-console.log('Dependency security floor: Next >=16.4.1, React/React DOM >=19.2.9');
+console.log('Dependency security floor: Next >=16.4.6, React/React DOM >=19.2.9');

@@ -111,6 +111,8 @@ describe("Footer và ToastHost", () => {
     const out = html(<Footer />);
     expect(out).toContain(`v${appVersion}`);
     expect(out).toContain('href="/changelog"');
+    expect(out).not.toContain('href="#"');
+    expect(out).toContain('aria-label="Facebook"');
   });
   it("vùng thông báo có role status để trình đọc màn hình nghe được", () => {
     expect(html(<ToastHost />)).toContain('role="status"');

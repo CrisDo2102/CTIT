@@ -1,3 +1,4 @@
+import "server-only";
 import { readInfo, parseQuiz } from "@/lib/learning-model";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -35,6 +36,7 @@ const overviewSheetUrl = process.env.OVERVIEW_SHEET_CSV_URL ?? "";
 const studentsSheetUrl = process.env.STUDENTS_SHEET_CSV_URL ?? "";
 const aboutSheetUrl = process.env.ABOUT_SHEET_CSV_URL ?? "";
 const resourcesSheetUrl = process.env.RESOURCES_SHEET_CSV_URL ?? "";
+const inventorySheetUrl = process.env.INVENTORY_SHEET_CSV_URL ?? "";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -394,33 +396,13 @@ export async function getResources(): Promise<Resource[]> {
 }
 
 export async function getInventory(): Promise<InventoryItem[]> {
-  const rows = await fetchSheetRows(resourcesSheetUrl, "Inventory");
+  const rows = await fetchSheetRows(inventorySheetUrl, "Inventory");
   if (rows.length < 2) return [];
 
   const [header, ...body] = rows;
-  // Locate Inventory by its own header block, not fixed spreadsheet letters.
-  // Documents and Courses also have id/title/description, so stay inside this block.
-  const manufacturerAnchor = columnIndexAny(header, ["manufacturer", "Hãng", "Nhà sản xuất"]);
-  const categoryNames = ["category", "Danh mục"].map(normalizeHeader);
-  let inventoryStart = -1;
-  for (let index = manufacturerAnchor - 1; index >= 0; index -= 1) {
-    if (categoryNames.includes(normalizeHeader(header[index]))) { inventoryStart = index; break; }
-    if (!header[index].trim()) break;
-  }
-  if (inventoryStart === -1) {
-    if (isDev) console.warn("[Inventory] Không tìm thấy khối header category / manufacturer.");
-    return [];
-  }
-  let inventoryEnd = inventoryStart + 1;
-  while (inventoryEnd < header.length && header[inventoryEnd].trim()) inventoryEnd += 1;
-  const inventoryColumn = (names: string[]) => {
-    const wanted = names.map(normalizeHeader);
-    for (let index = inventoryStart; index < inventoryEnd; index += 1) {
-      if (wanted.includes(normalizeHeader(header[index]))) return index;
-    }
-    // A missing field is empty. Never substitute a neighbouring column.
-    return -1;
-  };
+  // Inventory now owns a standalone CSV. Resolve headers by name, not sheet letters.
+  // Missing fields remain empty; status must never substitute for current_user.
+  const inventoryColumn = (names: string[]) => columnIndexAny(header, names);
   const categoryIndex = inventoryColumn(["category", "Danh mục"]);
   const idIndex = inventoryColumn(["id"]);
   const titleIndex = inventoryColumn(["title", "Tên vật tư", "Tên sản phẩm"]);
@@ -437,14 +419,16 @@ export async function getInventory(): Promise<InventoryItem[]> {
 
   if (isDev) {
     const cell = (index: number) => index === -1 ? "(KHÔNG THẤY)" : `"${header[index].trim()}"`;
-    console.log(`[Inventory] ${body.length} dòng | cột ${inventoryStart + 1}-${inventoryEnd} | status: ${cell(statusIndex)} | current_user: ${cell(currentUserIndex)}`);
+    console.log(`[Inventory] ${body.length} dòng | status: ${cell(statusIndex)} | current_user: ${cell(currentUserIndex)}`);
   }
 
   if (idIndex === -1 || titleIndex === -1) return [];
 
   const imageRefs: string[] = [];
   const items: InventoryItem[] = [];
+  let category = "";
   for (const row of body) {
+    category = cellAt(row, categoryIndex) || category;
     const id = cellAt(row, idIndex);
     const title = cellAt(row, titleIndex);
     if (!id || !title) continue;
@@ -455,7 +439,7 @@ export async function getInventory(): Promise<InventoryItem[]> {
     if (image) imageRefs.push(id);
 
     items.push({
-      category: cellAt(row, categoryIndex),
+      category,
       id,
       title,
       manufacturer: cellAt(row, manufacturerIndex),

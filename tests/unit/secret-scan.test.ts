@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { scanText } from "../../scripts/secret-scan.mjs";
+import { scanRepo } from "../../scripts/secret-scan.mjs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+
+it("scans .env.example even when source was extracted from a ZIP without git", () => {
+  const root = mkdtempSync(join(tmpdir(), "ctit-secret-scan-"));
+  try {
+    writeFileSync(join(root, ".env.example"), `MY_API_KEY=${"a1b2c3".repeat(5)}`);
+    writeFileSync(join(root, ".env.local"), "ADMIN_PASSWORD=local-private-value");
+    const result = scanRepo(root);
+    expect(result.mode).toBe("walk");
+    expect(result.findings).toContainEqual({ file: ".env.example", line: 1, rule: "secret-assignment" });
+    expect(result.findings.some((f) => f.file === ".env.local")).toBe(false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
 
 // Các "khóa" dưới đây ghép từ nhiều mảnh lúc chạy để chính file test không bị máy quét báo.
 const jwt = (role: string) => ["eyJhbGciOiJIUzI1NiJ9", Buffer.from(JSON.stringify({ role })).toString("base64url"), "c2lnbmF0dXJlMTIzNDU2"].join(".");

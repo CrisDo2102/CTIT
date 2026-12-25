@@ -12,6 +12,30 @@ beforeEach(async () => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
+describe("proxy /verify", () => {
+  const verify = (query = "?code=TEST", ip = "192.0.2.81") => proxy(new NextRequest(`http://localhost/verify${query}`, { headers: { "x-forwarded-for": ip } }));
+  it("allows the empty form; limits lookups to 10/minute with a real 429 and no cached personal data", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (let i = 0; i < 12; i++) expect((await verify("")).status).toBe(200);
+      for (let i = 0; i < 10; i++) expect((await verify()).status).toBe(200);
+      const blocked = await verify();
+      expect(blocked.status).toBe(429);
+      expect(blocked.headers.get("retry-after")).toBe("60");
+      expect(blocked.headers.get("cache-control")).toBe("no-store");
+      expect(await blocked.text()).toContain('lang="vi"');
+      expect((await verify("?code=TEST", "192.0.2.82")).status).toBe(200);
+      vi.advanceTimersByTime(60_001);
+      expect((await verify()).status).toBe(200);
+    } finally { vi.useRealTimers(); }
+  });
+  it("on Vercel ignores spoofed generic forwarding headers", async () => {
+    vi.stubEnv("VERCEL", "1");
+    for (let i = 0; i < 10; i++) await verify("?code=TEST", `192.0.2.${i}`);
+    expect((await verify("?code=TEST", "192.0.2.99")).status).toBe(429);
+  });
+});
+
 describe("proxy /admin: cấu hình mật khẩu ở production", () => {
   it("chưa đặt mật khẩu: tắt hẳn (503)", async () => {
     vi.stubEnv("NODE_ENV", "production");
