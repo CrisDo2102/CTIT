@@ -20,10 +20,12 @@ export function MobileNav({ items, resourceLinks }: Props) {
   const lastFocused = useRef<HTMLElement | null>(null);
   const { items: savedItems } = useSaved(); // hiện số mục đã lưu ở menu điện thoại (dải liên kết trên cùng bị ẩn ở màn hình nhỏ)
   const pathname = usePathname();
-
-  useEffect(() => {
+  const [lastPathname, setLastPathname] = useState(pathname);
+  // Reset before committing another page, without briefly showing the old drawer.
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     const toggle = () => setOpen((current) => !current);
@@ -88,14 +90,14 @@ export function MobileNav({ items, resourceLinks }: Props) {
         <ul>
           {items.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} className={isActive(item.href) ? "is-current" : undefined} aria-current={pathname === item.href ? "page" : undefined}>
+              <Link href={item.href} onClick={() => setOpen(false)} className={isActive(item.href) ? "is-current" : undefined} aria-current={pathname === item.href ? "page" : undefined}>
                 {item.href === "/saved" && savedItems.length > 0 ? `${item.label} (${savedItems.length})` : item.label}
               </Link>
               {item.href === "/resources" ? (
                 <ul className="mobile-nav-sub">
                   {resourceLinks.map((sub) => (
                     <li key={sub.href}>
-                      <Link href={sub.href} className={isActive(sub.href) ? "is-current" : undefined}>
+                      <Link href={sub.href} onClick={() => setOpen(false)} className={isActive(sub.href) ? "is-current" : undefined}>
                         {sub.label}
                       </Link>
                     </li>

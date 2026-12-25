@@ -45,17 +45,15 @@ export function SavedList() {
   }, [items]);
 
   // Nhóm đang chọn không còn mục nào (vừa bỏ lưu hết) thì quay về "Tất cả".
-  useEffect(() => {
-    if (kind !== "all" && !kinds.some(([name]) => name === kind)) setKind("all");
-  }, [kinds, kind]);
+  const activeKind = kinds.some(([name]) => name === kind) ? kind : "all";
 
   const visible = useMemo(() => {
     const keyword = query.trim().toLowerCase();
-    const list = items.filter((item) => (kind === "all" || item.kind === kind) && (!keyword || `${item.title} ${item.sub}`.toLowerCase().includes(keyword)));
+    const list = items.filter((item) => (activeKind === "all" || item.kind === activeKind) && (!keyword || `${item.title} ${item.sub}`.toLowerCase().includes(keyword)));
     if (sort === "az") return [...list].sort((a, b) => a.title.localeCompare(b.title, "vi"));
     if (sort === "oldest") return [...list].sort((a, b) => a.at - b.at);
     return [...list].sort((a, b) => b.at - a.at);
-  }, [items, query, kind, sort]);
+  }, [items, query, activeKind, sort]);
 
   const groups = useMemo(() => {
     const byKind = new Map<string, SavedItem[]>();
@@ -156,9 +154,9 @@ export function SavedList() {
 
       {kinds.length > 1 ? (
         <div className="type-chips saved-kinds" role="tablist" aria-label="Lọc theo nhóm">
-          <button type="button" role="tab" aria-selected={kind === "all"} className={`chip${kind === "all" ? " is-active" : ""}`} onClick={() => setKind("all")}>Tất cả <em>{items.length}</em></button>
+          <button type="button" role="tab" aria-selected={activeKind === "all"} className={`chip${activeKind === "all" ? " is-active" : ""}`} onClick={() => setKind("all")}>Tất cả <em>{items.length}</em></button>
           {kinds.map(([name, count]) => (
-            <button key={name} type="button" role="tab" aria-selected={kind === name} className={`chip${kind === name ? " is-active" : ""}`} onClick={() => setKind(name)}>{name} <em>{count}</em></button>
+            <button key={name} type="button" role="tab" aria-selected={activeKind === name} className={`chip${activeKind === name ? " is-active" : ""}`} onClick={() => setKind(name)}>{name} <em>{count}</em></button>
           ))}
         </div>
       ) : null}

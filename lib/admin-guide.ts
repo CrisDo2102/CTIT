@@ -14,14 +14,7 @@ export type Guide = {
   sample: string[][]; // dong dau = header
 };
 
-const FEED_COLUMNS: GuideColumn[] = [
-  { name: "title", desc: "Tiêu đề.", required: true },
-  { name: "date", desc: "Ngày, ghi 2026-09-20 (năm-tháng-ngày)." },
-  { name: "summary", desc: "Mô tả 1–2 câu." },
-  { name: "url", desc: "Link xem thêm." },
-  { name: "image", desc: "Tên file ảnh CÓ ĐUÔI, khớp chính xác hoa/thường; hoặc link Drive / URL ảnh." },
-  { name: "tag", desc: "Nhãn phân loại." }
-];
+
 
 export const guides: Guide[] = [
   {

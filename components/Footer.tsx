@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { appVersion } from "@/data/changelog";
 import { contact, nav, socials } from "@/lib/site-config";
+import { safeHttpUrl } from "@/lib/safe-url";
 
 const icons: Record<string, React.ReactNode> = {
   TikTok: <path d="M14 4v10.5a3 3 0 1 1-3-3M14 4c.3 2.3 1.9 3.8 4.5 4" />,
@@ -61,7 +62,7 @@ export function Footer() {
               </span>
             </Link>
             <div className="socials">
-              {socials.map((s) => (
+              {socials.filter((s) => safeHttpUrl(s.href)).map((s) => (
                 <a key={s.name} className="social" href={s.href} aria-label={s.name} target="_blank" rel="noreferrer">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     {icons[s.name]}

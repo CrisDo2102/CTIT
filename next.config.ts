@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
+import { writeImageryManifest } from "./scripts/imagery-manifest";
 
 const isProd = process.env.NODE_ENV === "production";
 // Ép https (upgrade-insecure-requests) chỉ khi chạy trên Vercel. Chạy `npm start` thử ở http://localhost mà bật mục này
@@ -70,6 +72,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Robots-Tag", value: "noindex" }]
       },
       {
+        source: "/verify",
+        headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Referrer-Policy", value: "no-referrer" }]
+      },
+      {
         // Ảnh trong public/images: Next mặc định bắt trình duyệt hỏi lại máy chủ ở MỌI lần tải trang (max-age=0).
         // Giữ 1 ngày và cho dùng bản cũ thêm 7 ngày trong lúc tải bản mới ngầm. Tên file không có mã băm nên KHÔNG đặt "immutable":
         // thay ảnh cùng tên thì người xem có thể còn thấy ảnh cũ tối đa 1 ngày.
@@ -87,4 +93,9 @@ const nextConfig: NextConfig = {
   }
 };
 
-export default nextConfig;
+export default async function config(phase: string): Promise<NextConfig> {
+  if (phase === PHASE_DEVELOPMENT_SERVER || phase === PHASE_PRODUCTION_BUILD) {
+    await writeImageryManifest(process.cwd());
+  }
+  return nextConfig;
+}

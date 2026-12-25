@@ -65,7 +65,7 @@ export function listFiles(root) {
     const files = [];
     const walk = (dir) => {
       for (const entry of readdirSync(dir)) {
-        if (["node_modules", ".next", ".next-fixtures", ".git", "test-results", "playwright-report"].includes(entry)) continue;
+        if (["node_modules", ".next", ".git", "test-results", "playwright-report"].includes(entry) || entry.startsWith(".next-")) continue;
         const full = join(dir, entry);
         if (statSync(full).isDirectory()) walk(full);
         else files.push(relative(root, full).split("\\").join("/"));
@@ -73,7 +73,7 @@ export function listFiles(root) {
     };
     walk(root);
     // Không có git: file .env thật là chuyện bình thường trên máy làm việc, nên bỏ qua thay vì báo.
-    return { files: files.filter((f) => !basename(f).startsWith(".env")), mode: "walk" };
+    return { files: files.filter((f) => !basename(f).startsWith(".env") || ENV_OK.has(basename(f))), mode: "walk" };
   }
 }
 

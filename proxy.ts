@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 // Khoá trang /admin bằng HTTP Basic Auth (trình duyệt tự hiện hộp nhập mật khẩu).
 // - Tên đăng nhập từ ADMIN_USERNAME (mặc định "admin"), mật khẩu lấy từ ADMIN_PASSWORD.
@@ -15,6 +16,7 @@ const OBVIOUS_PASSWORD = /^(?:[0-9]+|([a-zA-Z0-9])\1+)$/;
 const MAX_FAILS = 5;
 const LOCK_MS = 15 * 60 * 1000;
 const fails = new Map<string, { count: number; until: number; last: number }>();
+const verifyLimiter = createRateLimiter(10, 60_000);
 
 async function sha256(text: string): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
@@ -43,12 +45,6 @@ function readCredentials(header: string | null): { username: string; password: s
   }
 }
 
-function clientIp(request: NextRequest): string {
-  // Vercel controls x-vercel-forwarded-for; do not trust arbitrary client supplied forwarding chains there.
-  const forwarded = process.env.VERCEL ? request.headers.get("x-vercel-forwarded-for") : request.headers.get("x-forwarded-for");
-  return (forwarded?.split(",")[0] || request.headers.get("x-real-ip") || "unknown").trim();
-}
-
 function prune(now: number) {
   if (fails.size < 500) return;
   for (const [ip, entry] of fails) {
@@ -63,6 +59,30 @@ function prune(now: number) {
 const baseHeaders = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" };
 
 export async function proxy(request: NextRequest) {
+  const detail = request.nextUrl.pathname.match(/^\/resources\/(courses|inventory)\/([^/]+)\/?$/);
+  if (detail) {
+    // A runtime notFound() in Next can send only an empty recovery shell until JS
+    // hydrates. Resolve unknown slugs before rendering, using the same Sheet data
+    // and slug rules as the detail page; the normal 404 route renders complete HTML.
+    const { detailExists } = await import("@/lib/detail-route");
+    if (!(await detailExists(detail[1], detail[2]))) {
+      const target = request.nextUrl.clone();
+      target.pathname = "/__ctit_missing__";
+      target.search = "";
+      return NextResponse.rewrite(target, { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+    }
+    return NextResponse.next();
+  }
+  if (request.nextUrl.pathname === "/verify") {
+    // Reject before rendering/reading the Sheet, so a blocked lookup really is HTTP 429.
+    if (request.nextUrl.searchParams.has("code") && !verifyLimiter.allow(clientIp(request.headers))) {
+      return new NextResponse('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tra cứu quá nhanh · CTIT</title><body><main><h1>Tra cứu quá nhanh</h1><p>Bạn đã tra cứu nhiều lần liên tiếp. Vui lòng chờ một phút rồi thử lại.</p><a href="/verify">Quay lại xác minh chứng nhận</a></main></body></html>', {
+        status: 429,
+        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "60", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }
+      });
+    }
+    return NextResponse.next();
+  }
   const expected = process.env.ADMIN_PASSWORD ?? "";
   const production = process.env.NODE_ENV === "production";
 
@@ -77,7 +97,7 @@ export async function proxy(request: NextRequest) {
     return new NextResponse(`Trang admin đang tắt: ADMIN_PASSWORD phải dài ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`, { status: 503, headers: baseHeaders });
   }
 
-  const ip = clientIp(request);
+  const ip = clientIp(request.headers);
   const now = Date.now();
   prune(now);
   const record = fails.get(ip);
@@ -108,5 +128,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"]
+  matcher: ["/admin", "/admin/:path*", "/verify", "/resources/courses/:slug", "/resources/inventory/:slug"]
 };

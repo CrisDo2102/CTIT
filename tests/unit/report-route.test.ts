@@ -76,6 +76,8 @@ describe("POST /api/report", () => {
     ["message quá dài", { ...valid, message: "a".repeat(301) }],
     ["path không bắt đầu bằng /", { ...valid, path: "evil.com" }],
     ["trường sai kiểu", { ...valid, message: 123 }]
+    ,["stack sai kiểu", { ...valid, stack: { secret: "private" } }]
+    ,["digest quá dài", { ...valid, digest: "a".repeat(65) }]
   ])("400 khi %s", async (_name, body) => {
     expect((await POST(req(body))).status).toBe(400);
   });

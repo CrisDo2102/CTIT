@@ -1,3 +1,5 @@
+import "../inventory-ui.css";
+import { InventoryPhoto } from "@/components/InventoryPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,12 +7,9 @@ import { cache } from "react";
 import { CopyLink } from "@/components/CopyLink";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { InventoryIcon } from "@/components/icons";
 import { PageHero } from "@/components/PageHero";
 import { PageSubNav } from "@/components/PageSubNav";
-import { SafeImage } from "@/components/SafeImage";
 import { SaveButton } from "@/components/SaveButton";
-import { toneOf } from "@/lib/format";
 import { matchesKeys, relatedKeys, statusClass, statusLabel, withSlugs } from "@/lib/inventory";
 import { getCourses, getInventory, getResources } from "@/lib/sheet-data";
 
@@ -58,7 +57,7 @@ export default async function InventoryItemPage({ params }: Props) {
   return (
     <>
       <Header />
-      <main id="main">
+      <main id="main" className="inventory-ui">
         <PageHero
           variant="reading"
           accent="resources"
@@ -67,14 +66,7 @@ export default async function InventoryItemPage({ params }: Props) {
           intro={item.description || undefined}
           parent={{ label: "Inventory", href: "/resources/inventory" }}
           aside={
-            <div className="ph-cover">
-              <SafeImage
-                src={item.image}
-                alt=""
-                loading="eager"
-                fallback={<div className="inventory-image-fallback" style={{ ["--tone" as string]: `${toneOf(item.title)}`, height: "100%" }}><InventoryIcon /></div>}
-              />
-            </div>
+            <InventoryPhoto src={item.image} title={item.title} />
           }
         />
 

@@ -37,30 +37,35 @@ export function SearchDialog() {
     setActive(0);
   }, []);
 
+  const show = useCallback(() => {
+    setHistory(readHistory());
+    setFailed(false); // Allow retry after a temporary network failure.
+    setOpen(true);
+  }, []);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName || "") || target?.isContentEditable;
       if ((event.key === "k" || event.key === "K") && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
-        setOpen((value) => !value);
+        if (open) close(); else show();
       } else if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
-        setOpen(true);
+        show();
       }
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = show;
     addEventListener("keydown", onKey);
     addEventListener(SEARCH_EVENT, onOpen);
     return () => {
       removeEventListener("keydown", onKey);
       removeEventListener(SEARCH_EVENT, onOpen);
     };
-  }, []);
+  }, [open, close, show]);
 
   useEffect(() => {
     if (!open) return;
-    setHistory(readHistory());
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     inputRef.current?.focus();
     const previous = document.body.style.overflow;
@@ -108,7 +113,6 @@ export function SearchDialog() {
   const ordered = groups.flatMap((group) => group.items);
   const position = new Map(ordered.map((entry, i) => [entry, i]));
 
-  useEffect(() => setActive(0), [query, scope]);
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
@@ -123,13 +127,14 @@ export function SearchDialog() {
   const pick = (value: string) => {
     setQuery(value);
     setScope("all");
+    setActive(0);
     inputRef.current?.focus();
   };
 
   const onInputKey = (event: React.KeyboardEvent) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActive((i) => Math.min(i + 1, ordered.length - 1));
+      setActive((i) => Math.max(0, Math.min(i + 1, ordered.length - 1)));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
@@ -176,7 +181,7 @@ export function SearchDialog() {
           <input
             ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setActive(0); }}
             onKeyDown={onInputKey}
             placeholder="Tìm trang, tài liệu, khóa học, vật tư, tin tức…"
             aria-label="Từ khóa tìm kiếm"
@@ -191,7 +196,7 @@ export function SearchDialog() {
         {typed && scopes.length > 2 ? (
           <div className="search-scopes" role="tablist" aria-label="Lọc theo loại">
             {scopes.map((s) => (
-              <button key={s.key} type="button" role="tab" aria-selected={scope === s.key} className={scope === s.key ? "is-active" : undefined} onClick={() => setScope(s.key)}>
+              <button key={s.key} type="button" role="tab" aria-selected={scope === s.key} className={scope === s.key ? "is-active" : undefined} onClick={() => { setScope(s.key); setActive(0); }}>
                 {s.label}<em>{s.count}</em>
               </button>
             ))}
@@ -241,7 +246,7 @@ export function SearchDialog() {
         ) : null}
 
         <ul className="search-results" ref={listRef} role="listbox">
-          {failed ? <li className="search-note">Không tải được dữ liệu tìm kiếm. Thử lại sau ít phút.</li> : null}
+          {failed ? <li className="search-note">Không tải được dữ liệu tìm kiếm. <button type="button" className="link-reset" onClick={() => setFailed(false)}>Thử lại</button></li> : null}
           {!failed && !index ? <li className="search-note">Đang tải…</li> : null}
           {index && typed && ordered.length === 0 ? <li className="search-note">Không có kết quả cho “{query.trim()}”. Thử từ khóa ngắn hơn, ví dụ mã linh kiện.</li> : null}
           {groups.map((group) => (

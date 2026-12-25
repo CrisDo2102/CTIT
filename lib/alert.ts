@@ -1,4 +1,6 @@
+import "server-only";
 import { logEvent } from "@/lib/log";
+import { plainDiagnosticText } from "@/lib/diagnostic-text";
 
 // Gửi cảnh báo tới một webhook (Discord / Slack / bất kỳ dịch vụ nhận JSON) khi có lỗi cần người xử lý.
 // Cấu hình bằng biến môi trường ALERT_WEBHOOK_URL (không đặt thì chỉ ghi nhật ký, không gửi đi đâu).
@@ -14,11 +16,13 @@ const MAX_PER_WINDOW = 20;
 const SEND_TIMEOUT_MS = 5000;
 
 const lastSent = new Map<string, number>();
+const pending = new Set<string>();
 let sentTimes: number[] = [];
 
 /** Chỉ dùng trong kiểm thử. */
 export function resetAlertState(): void {
   lastSent.clear();
+  pending.clear();
   sentTimes = [];
 }
 
@@ -39,7 +43,7 @@ export function isSafeWebhookUrl(value: string | undefined): boolean {
 
 function bodyFor(url: URL, text: string): string {
   const host = url.hostname.toLowerCase();
-  if (host.endsWith("discord.com") || host.endsWith("discordapp.com")) return JSON.stringify({ content: text.slice(0, 1900) });
+  if (/(^|\.)discord(?:app)?\.com$/.test(host)) return JSON.stringify({ content: text.slice(0, 1900), allowed_mentions: { parse: [] }, flags: 4 });
   return JSON.stringify({ text });
 }
 
@@ -65,15 +69,19 @@ export async function notify(input: AlertInput): Promise<boolean> {
   }
 
   const now = Date.now();
+  for (const [key, time] of lastSent) if (now - time >= SAME_ALERT_MS) lastSent.delete(key);
   if (!input.force) {
+    if (pending.has(input.fingerprint)) return false;
     const previous = lastSent.get(input.fingerprint);
     if (previous !== undefined && now - previous < SAME_ALERT_MS) return false;
     sentTimes = sentTimes.filter((time) => now - time < WINDOW_MS);
-    if (sentTimes.length >= MAX_PER_WINDOW) return false;
+    if (sentTimes.length + pending.size >= MAX_PER_WINDOW) return false;
+    // Reserve the slot BEFORE awaiting fetch so concurrent requests cannot flood the channel.
+    pending.add(input.fingerprint);
   }
 
-  const site = process.env.NEXT_PUBLIC_SITE_NAME ?? "CTIT";
-  const text = `${level === "error" ? "🔴" : "🟠"} [${site}] ${input.title}${input.detail ? `\n${input.detail}` : ""}`;
+  const site = plainDiagnosticText(process.env.NEXT_PUBLIC_SITE_NAME ?? "CTIT");
+  const text = `${level === "error" ? "🔴" : "🟠"} [${site}] ${plainDiagnosticText(input.title)}${input.detail ? `\n${plainDiagnosticText(input.detail)}` : ""}`;
   try {
     const response = await fetch(webhook, {
       method: "POST",
@@ -92,5 +100,7 @@ export async function notify(input: AlertInput): Promise<boolean> {
   } catch (error) {
     logEvent("warn", "alert_send_failed", { error: error instanceof Error ? error.message : String(error) });
     return false;
+  } finally {
+    if (!input.force) pending.delete(input.fingerprint);
   }
 }

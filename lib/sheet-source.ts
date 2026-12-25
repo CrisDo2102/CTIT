@@ -1,3 +1,4 @@
+import "server-only";
 import { readLimitedText, BodyTooLargeError } from "@/lib/limited-body";
 // Tầng đọc Google Sheet (publish-to-web CSV): tải, chuẩn hóa lỗi, giữ bản dữ liệu tốt gần nhất, báo tình trạng.
 // Tách khỏi sheet-data.ts (phần "hiểu" từng tab) để kiểm thử riêng và để /api/health dùng chung.
@@ -198,6 +199,7 @@ export const SHEET_ENV: Record<string, string> = {
   about: "ABOUT_SHEET_CSV_URL",
   students: "STUDENTS_SHEET_CSV_URL",
   resources: "RESOURCES_SHEET_CSV_URL",
+  inventory: "INVENTORY_SHEET_CSV_URL",
   news: "NEWS_SHEET_CSV_URL",
   campus: "CAMPUS_SHEET_CSV_URL",
   events: "EVENTS_SHEET_CSV_URL",

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const port = Number(process.env.E2E_PORT ?? 3100);
 const dataPort = Number(process.env.E2E_DATA_PORT ?? 3101);
-const SHEET_VARS = ["OVERVIEW", "ABOUT", "STUDENTS", "RESOURCES", "NEWS", "CAMPUS", "EVENTS", "RESEARCH", "ADMISSIONS", "COURSES"].map((name) => `${name}_SHEET_CSV_URL`);
+const SHEET_VARS = ["OVERVIEW", "ABOUT", "STUDENTS", "RESOURCES", "INVENTORY", "NEWS", "CAMPUS", "EVENTS", "RESEARCH", "ADMISSIONS", "COURSES"].map((name) => `${name}_SHEET_CSV_URL`);
 // Biến môi trường dữ liệu mẫu (cùng nội dung với scripts/fixture-env.mjs; Playwright biên dịch file này sang CommonJS nên không nạp trực tiếp file .mjs).
 const fixtureEnv = (extra: Record<string, string>): Record<string, string> => ({
   ...(JSON.parse(readFileSync("tests/fixtures/env.json", "utf8")) as Record<string, string>),

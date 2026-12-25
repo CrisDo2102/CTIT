@@ -16,7 +16,8 @@ const text = (value: unknown, max: number): string | undefined => (typeof value 
 
 export async function POST(request: Request) {
   // A browser's error beacon is a same-origin request. Validate against the actual request URL,
-  // not a potentially spoofable Host header. In production require an Origin as an anti-CSRF layer.
+  // not a potentially spoofable Host header. This is only an anti-CSRF layer:
+  // non-browser callers can forge Origin, so every field remains untrusted.
   const origin = request.headers.get("origin");
   if (!origin && process.env.NODE_ENV === "production") return new NextResponse(null, { status: 403 });
   if (origin) {
@@ -56,6 +57,7 @@ export async function POST(request: Request) {
   if (!type || !TYPES.has(type) || !message || !path || !/^\/(?![\/\\])[^?#\u0000-\u001f]*$/.test(path)) return new NextResponse(null, { status: 400 });
   const stack = text(body.stack, 800);
   const digest = text(body.digest, 64);
+  if ((body.stack !== undefined && stack === undefined) || (body.digest !== undefined && digest === undefined)) return new NextResponse(null, { status: 400 });
 
   logEvent("error", "client_error", { type, message, path, stack, digest });
   await notify({

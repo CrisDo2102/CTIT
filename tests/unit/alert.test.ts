@@ -49,6 +49,8 @@ describe("notify", () => {
     expect(discord.content).toContain("Sheet hỏng");
     expect(discord.content).toContain("events: failed");
     expect(discord.text).toBeUndefined();
+    expect(discord.allowed_mentions).toEqual({ parse: [] });
+    expect(discord.flags).toBe(4);
 
     vi.stubEnv("ALERT_WEBHOOK_URL", "https://hooks.slack.com/services/T0/B0/xxxxxxxxxxxxxxxxxxxxxxxx"); // secret-scan:allow (địa chỉ giả dùng làm dữ liệu thử)
     expect(await notify({ title: "Khác", fingerprint: "b" })).toBe(true);
@@ -83,6 +85,28 @@ describe("notify", () => {
     vi.stubEnv("ALERT_WEBHOOK_URL", HOOK);
     await notify({ title: "x", fingerprint: "t" });
     expect(await notify({ title: "x", fingerprint: "t", force: true })).toBe(true);
+  });
+
+  it("simultaneous requests reserve slots before sending; duplicate in-flight alerts are suppressed", async () => {
+    vi.stubEnv("ALERT_WEBHOOK_URL", HOOK);
+    const finish: (() => void)[] = [];
+    const fetchMock = vi.fn(() => new Promise<Response>((resolve) => finish.push(() => resolve(new Response(null, { status: 204 })))));
+    vi.stubGlobal("fetch", fetchMock);
+    const jobs = Array.from({ length: 35 }, (_, i) => notify({ title: "x", fingerprint: `parallel-${i}` }));
+    expect(await notify({ title: "x", fingerprint: "parallel-0" })).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(20);
+    finish.forEach((resolve) => resolve());
+    expect((await Promise.all(jobs)).filter(Boolean)).toHaveLength(20);
+  });
+
+  it("does not forward mentions, links, markup or secrets to the webhook", async () => {
+    vi.stubEnv("ALERT_WEBHOOK_URL", HOOK);
+    const fetchMock = ok();
+    vi.stubGlobal("fetch", fetchMock);
+    await notify({ title: "@everyone `run me` https://evil.example/?token=private-value", detail: "password=private-password <@123456>", fingerprint: "untrusted" });
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(payload.content).not.toMatch(/@|`|<|https?:|private-value|private-password/);
+    expect(payload.allowed_mentions).toEqual({ parse: [] });
   });
 
   it("webhook trả lỗi hoặc mạng hỏng: không ném lỗi, không tính là đã gửi", async () => {

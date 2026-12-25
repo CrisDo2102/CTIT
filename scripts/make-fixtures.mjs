@@ -136,6 +136,8 @@ for (let i = 0; i < rowCount; i++) {
   resources.push(row);
 }
 save("resources", resources);
+// Standalone Inventory CSV; legacy Resources columns are retained to test isolation.
+save("inventory", [HEADER.slice(8, 21), ...inv]);
 
 /* ---------- Events ---------- */
 const events = [
